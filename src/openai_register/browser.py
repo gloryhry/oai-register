@@ -41,6 +41,12 @@ class BrowserSession:
         options.auto_port(True)
         options.incognito(config.incognito)
         options.headless(config.headless)
+        proxy_server = _resolve_proxy_server()
+        if proxy_server:
+            options.set_argument(f"--proxy-server={proxy_server}")
+        proxy_bypass_list = _resolve_proxy_bypass_list()
+        if proxy_bypass_list:
+            options.set_argument(f"--proxy-bypass-list={proxy_bypass_list}")
         if _env_flag_enabled("OPENAI_REGISTER_CHROMIUM_NO_SANDBOX"):
             options.set_argument("--no-sandbox")
         if _env_flag_enabled("OPENAI_REGISTER_CHROMIUM_DISABLE_DEV_SHM"):
@@ -182,6 +188,32 @@ def _slug(value: str) -> str:
 def _resolve_chrome_path(config: BrowserConfig) -> str:
     override = os.getenv("OPENAI_REGISTER_CHROME_PATH", "").strip()
     return override or config.chrome_path
+
+
+def _resolve_proxy_server() -> str | None:
+    for name in (
+        "OPENAI_REGISTER_CHROMIUM_PROXY_SERVER",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "ALL_PROXY",
+        "https_proxy",
+        "http_proxy",
+        "all_proxy",
+    ):
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    return None
+
+
+def _resolve_proxy_bypass_list() -> str | None:
+    for name in ("OPENAI_REGISTER_CHROMIUM_PROXY_BYPASS_LIST", "NO_PROXY", "no_proxy"):
+        raw_value = os.getenv(name, "").strip()
+        if raw_value:
+            items = [item.strip() for item in raw_value.split(",") if item.strip()]
+            if items:
+                return ";".join(items)
+    return None
 
 
 def _env_flag_enabled(name: str) -> bool:

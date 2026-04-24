@@ -74,9 +74,23 @@ docker run --rm \
 
 项目已提供 `docker-compose.yml`，默认会：
 
-- 使用 `ghcr.io/gloryhry/oai-register:latest`
+- 通过 `gogost/gost:latest` 把上游 `socks5://username:userpasswd@ip:port` 转为容器内可复用的 HTTP 代理
+- 让 `openai-register` 容器内的 `Chromium` 与 Python 网络请求统一走该代理
+- 基于当前仓库 `Dockerfile` 构建 `openai-register` 镜像
 - 挂载 `./artifacts` 到容器内输出目录
 - 挂载 `./config.docker.toml` 作为默认配置
+
+启动前先设置上游 SOCKS5 代理：
+
+```bash
+export OPENAI_REGISTER_UPSTREAM_SOCKS5="socks5://username:userpasswd@ip:port"
+```
+
+PowerShell:
+
+```powershell
+$env:OPENAI_REGISTER_UPSTREAM_SOCKS5 = "socks5://username:userpasswd@ip:port"
+```
 
 启动命令：
 
@@ -94,6 +108,12 @@ docker compose up -d --build
 
 ```bash
 docker compose logs -f
+```
+
+如需单独查看代理桥接容器日志：
+
+```bash
+docker compose logs -f gost-proxy
 ```
 
 ## GitHub Actions / GHCR

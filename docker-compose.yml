@@ -1,13 +1,31 @@
 services:
+  gost-proxy:
+    image: gogost/gost:latest
+    restart: unless-stopped
+    command:
+      - -L
+      - http://:18080
+      - -F
+      - OPENAI_REGISTER_UPSTREAM_SOCKS5=socks5://username:userpasswd@ip:port
+
   openai-register:
+    build:
+      context: .
     image: ghcr.io/gloryhry/oai-register:latest
+    depends_on:
+      - gost-proxy
     shm_size: "2gb"
     environment:
       DISPLAY: ":99"
       XVFB_WHD: "1920x1080x24"
+      HTTP_PROXY: "http://gost-proxy:18080"
+      HTTPS_PROXY: "http://gost-proxy:18080"
+      ALL_PROXY: "http://gost-proxy:18080"
+      NO_PROXY: "localhost,127.0.0.1"
       OPENAI_REGISTER_CHROME_PATH: "/usr/bin/chromium"
       OPENAI_REGISTER_CHROMIUM_NO_SANDBOX: "1"
       OPENAI_REGISTER_CHROMIUM_DISABLE_DEV_SHM: "1"
+      OPENAI_REGISTER_CHROMIUM_PROXY_SERVER: "http://gost-proxy:18080"
     volumes:
       - ./artifacts:/app/artifacts
       - ./config.docker.toml:/app/config.docker.toml:ro

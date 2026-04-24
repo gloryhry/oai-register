@@ -3,3 +3,4 @@
 artifacts
 *.pyc
 config.toml
+.spec-workflow
