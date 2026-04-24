@@ -88,6 +88,11 @@ class BrowserConfig:
 
 
 @dataclass(frozen=True)
+class RunConfig:
+    count: int = 1
+
+
+@dataclass(frozen=True)
 class OutputConfig:
     file: Path
 
@@ -111,6 +116,7 @@ class RegisterConfig:
     mail: MailConfig
     account: AccountConfig
     browser: BrowserConfig
+    run: RunConfig
     output: OutputConfig
     submit: SubmitConfig
     config_path: Path
@@ -123,6 +129,7 @@ class RegisterConfig:
 
         browser = _require_section(raw, "browser")
         output = _require_section(raw, "output")
+        run_section = raw.get("run", {})
         mail_section = raw.get("mail", {})
         account_section = raw.get("account", {})
         submit_section = raw.get("submit", {})
@@ -150,6 +157,9 @@ class RegisterConfig:
                 headless=bool(browser.get("headless", True)),
                 incognito=bool(browser.get("incognito", True)),
             ),
+            run=RunConfig(
+                count=int(run_section.get("count", 1)),
+            ),
             output=OutputConfig(file=_resolve_path(config_path.parent, _require_non_empty_str(output, "file"))),
             submit=SubmitConfig(
                 retools2api=Retools2APIConfig(
@@ -172,6 +182,8 @@ class RegisterConfig:
             raise ConfigError("mail.temp_edumail.poll_interval_seconds 必须 > 0。")
         # if not self.browser.incognito:
         #     raise ConfigError("browser.incognito 必须为 true。")
+        if self.run.count <= 0:
+            raise ConfigError("run.count 必须 > 0。")
         if self.submit.retools2api.timeout_seconds <= 0:
             raise ConfigError("submit.retools2api.timeout_seconds 必须 > 0。")
         if not self.submit.retools2api.base_url:

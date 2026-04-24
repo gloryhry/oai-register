@@ -4,6 +4,10 @@
 poll_timeout_seconds = 120
 poll_interval_seconds = 5
 
+[run]
+# register 命令将循环执行的次数
+count = 1
+
 [account]
 # 留空时自动生成强密码
 # password = "Strong!Password23"
@@ -20,6 +24,7 @@ headless = true
 incognito = true
 
 [output]
+# 单次执行时写入单个结果；多次执行时写入汇总结果
 file = "./artifacts/register-result.json"
 
 [submit.retools2api]

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from edumail_api import MailMessage
-
+from openai_register.mail.edumail_api import MailMessage
 from openai_register.mail.temp_edumail import extract_openai_verification_code
 
 

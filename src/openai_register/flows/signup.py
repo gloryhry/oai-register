@@ -10,6 +10,7 @@ from ..config import ResolvedAccountProfile
 SIGNUP_TIMEOUT_SECONDS = 45.0
 VERIFICATION_TIMEOUT_SECONDS = 60.0
 PROFILE_TIMEOUT_SECONDS = 45.0
+PAGE_STATE_STALL_TIMEOUT_SECONDS = 60.0
 
 
 class SignupFlowError(RuntimeError):
@@ -40,6 +41,8 @@ class SignupFlow:
     def __init__(self, browser: BrowserSession) -> None:
         self.browser = browser
         self.page = browser.page
+        self._last_progress_signature: str | None = None
+        self._last_progress_at: float | None = None
 
     def run(
         self,
@@ -204,6 +207,9 @@ class SignupFlow:
         self.browser.log(f"尝试重发验证码: {result}")
         return bool(result)
 
+    def monitor_page_progress(self) -> dict[str, Any]:
+        return self._inspect_state(allow_unknown=True)
+
     def fill_profile(self, profile: ResolvedAccountProfile) -> None:
         payload = {
             "fullName": f"{profile.first_name} {profile.last_name}",
@@ -265,7 +271,36 @@ class SignupFlow:
             text = (state.get("bodyTextPreview") or "").strip()
             if text:
                 self.browser.log(f"未知页面正文预览: {text}")
+        self._observe_page_progress(state)
         return state
+
+    def _observe_page_progress(self, state: dict[str, Any], *, now: float | None = None) -> None:
+        timestamp = time.monotonic() if now is None else now
+        signature = self._build_page_progress_signature(state)
+        if self._last_progress_signature != signature:
+            self._last_progress_signature = signature
+            self._last_progress_at = timestamp
+            return
+        if self._last_progress_at is None:
+            self._last_progress_at = timestamp
+            return
+        stalled_for = timestamp - self._last_progress_at
+        if stalled_for < PAGE_STATE_STALL_TIMEOUT_SECONDS:
+            return
+        state_name = str(state.get("state") or "unknown")
+        self.browser.snapshot(f"signup-stalled-{state_name}", tab=self.page)
+        raise SignupFlowError(
+            f"页面状态已连续 {int(PAGE_STATE_STALL_TIMEOUT_SECONDS)} 秒无变化，当前状态: {state}"
+        )
+
+    @staticmethod
+    def _build_page_progress_signature(state: dict[str, Any]) -> tuple[str, str, str, str]:
+        return (
+            str(state.get("state") or ""),
+            str(state.get("url") or ""),
+            str(state.get("displayedEmail") or ""),
+            str(state.get("bodyTextPreview") or ""),
+        )
 
 
 _INSPECT_STATE_JS = r'''

@@ -3,17 +3,9 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass
-from pathlib import Path
-import sys
 from typing import Callable, Iterable
 
-try:
-    from edumail_api import EdumailClient, MailMessage
-except ModuleNotFoundError:  # pragma: no cover - 本地 sibling 仓库兜底
-    sibling_root = Path(__file__).resolve().parents[4] / "temp-edumail-su"
-    if sibling_root.exists():
-        sys.path.insert(0, str(sibling_root))
-    from edumail_api import EdumailClient, MailMessage
+from .edumail_api import EdumailClient, MailMessage
 
 from ..config import TempEdumailConfig
 
@@ -71,6 +63,7 @@ class TempEdumailService:
         *,
         seen_message_ids: set[int] | None = None,
         on_first_timeout: Callable[[], None] | None = None,
+        on_each_poll: Callable[[], None] | None = None,
     ) -> VerificationCodeMatch:
         seen_ids = seen_message_ids if seen_message_ids is not None else set()
         deadline = time.monotonic() + self.config.poll_timeout_seconds
@@ -79,6 +72,8 @@ class TempEdumailService:
 
         while True:
             attempt += 1
+            if on_each_poll:
+                on_each_poll()
             self._log(f"步骤 4：第 {attempt} 次轮询验证码邮件。")
             state = self.client.fetch_messages(email=email)
             self._log(f"步骤 4：当前收件箱邮件数={len(state.messages)}。")

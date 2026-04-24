@@ -10,7 +10,6 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
   "DrissionPage>=4.1.1.2",
-  "edumail-api",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +22,3 @@ openai-register = "openai_register.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/openai_register"]
-
-[tool.uv.sources]
-edumail-api = { path = "../temp-edumail-su" }

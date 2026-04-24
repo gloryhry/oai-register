@@ -159,11 +159,6 @@ wheels = [
 ]
 
 [[package]]
-name = "edumail-api"
-version = "0.1.0"
-source = { virtual = "../temp-edumail-su" }
-
-[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -285,7 +280,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "drissionpage" },
-    { name = "edumail-api" },
 ]
 
 [package.optional-dependencies]
@@ -296,7 +290,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "drissionpage", specifier = ">=4.1.1.2" },
-    { name = "edumail-api", virtual = "../temp-edumail-su" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3.0" },
 ]
 provides-extras = ["dev"]
