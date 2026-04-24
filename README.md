@@ -24,3 +24,74 @@ uv run python -m openai_register.cli register --config ./config.toml --headed
 [run]
 count = 5
 ```
+
+## Docker / Xvfb
+
+已提供基于 `Xvfb + Chromium` 的容器运行方案。
+
+### 构建镜像
+
+```bash
+docker build -t openai-register-xvfb .
+```
+
+### 直接运行
+
+默认会在容器内先拉起 `Xvfb`，再在该显示环境中启动程序：
+
+```bash
+docker run --rm \
+  -v "$(pwd)/artifacts:/app/artifacts" \
+  openai-register-xvfb
+```
+
+### 使用自定义配置
+
+项目提供了容器专用示例配置 `config.docker.toml`，其中浏览器路径已设置为：
+
+```toml
+[browser]
+chrome_path = "/usr/bin/chromium"
+```
+
+如需使用自己的配置文件，建议挂载后覆盖命令：
+
+```bash
+docker run --rm \
+  -v "$(pwd)/artifacts:/app/artifacts" \
+  -v "$(pwd)/config.docker.toml:/app/config.docker.toml:ro" \
+  openai-register-xvfb \
+  uv run python -m openai_register.cli register --config ./config.docker.toml --headed
+```
+
+容器内还支持以下环境变量覆盖浏览器运行参数：
+
+- `OPENAI_REGISTER_CHROME_PATH`
+- `OPENAI_REGISTER_CHROMIUM_NO_SANDBOX`
+- `OPENAI_REGISTER_CHROMIUM_DISABLE_DEV_SHM`
+
+### 使用 Docker Compose
+
+项目已提供 `docker-compose.yml`，默认会：
+
+- 构建 `openai-register-xvfb:latest`
+- 挂载 `./artifacts` 到容器内输出目录
+- 挂载 `./config.docker.toml` 作为默认配置
+
+启动命令：
+
+```bash
+docker compose up --build
+```
+
+后台运行：
+
+```bash
+docker compose up -d --build
+```
+
+查看日志：
+
+```bash
+docker compose logs -f
+```

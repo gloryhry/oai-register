@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -36,10 +37,14 @@ class BrowserSession:
 
         artifacts_dir.mkdir(parents=True, exist_ok=True)
         options = ChromiumOptions()
-        options.set_browser_path(config.chrome_path)
+        options.set_browser_path(_resolve_chrome_path(config))
         options.auto_port(True)
         options.incognito(config.incognito)
         options.headless(config.headless)
+        if _env_flag_enabled("OPENAI_REGISTER_CHROMIUM_NO_SANDBOX"):
+            options.set_argument("--no-sandbox")
+        if _env_flag_enabled("OPENAI_REGISTER_CHROMIUM_DISABLE_DEV_SHM"):
+            options.set_argument("--disable-dev-shm-usage")
         page = ChromiumPage(options)
         return cls(page=page, artifacts_dir=artifacts_dir)
 
@@ -172,3 +177,13 @@ class BrowserSession:
 def _slug(value: str) -> str:
     text = re.sub(r"[^a-zA-Z0-9._-]+", "-", value.strip()).strip("-")
     return text or "snapshot"
+
+
+def _resolve_chrome_path(config: BrowserConfig) -> str:
+    override = os.getenv("OPENAI_REGISTER_CHROME_PATH", "").strip()
+    return override or config.chrome_path
+
+
+def _env_flag_enabled(name: str) -> bool:
+    value = os.getenv(name, "").strip().lower()
+    return value in {"1", "true", "yes", "on"}

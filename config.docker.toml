@@ -1,0 +1,22 @@
+[mail.temp_edumail]
+poll_timeout_seconds = 120
+poll_interval_seconds = 5
+
+[run]
+count = 1
+
+[account]
+
+[browser]
+chrome_path = "/usr/bin/chromium"
+headless = false
+incognito = true
+
+[output]
+file = "./artifacts/register-result.json"
+
+[submit.retools2api]
+enabled = false
+base_url = "https://retool2api.985100.xyz"
+timeout_seconds = 30
+verify_tls = true
