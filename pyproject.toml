@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openai-register"
+version = "0.1.0"
+description = "基于 uv + DrissionPage 的 OpenAI 自动注册与 accessToken 提取工具"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "DrissionPage>=4.1.1.2",
+  "edumail-api",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+]
+
+[project.scripts]
+openai-register = "openai_register.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openai_register"]
+
+[tool.uv.sources]
+edumail-api = { path = "../temp-edumail-su" }

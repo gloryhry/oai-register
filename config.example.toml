@@ -1,0 +1,31 @@
+[mail.temp_edumail]
+# 留空时随机域名 + 随机用户名
+# domain = "edumail.edu.rs"
+poll_timeout_seconds = 120
+poll_interval_seconds = 5
+
+[account]
+# 留空时自动生成强密码
+# password = "Strong!Password23"
+# 留空时自动生成成年资料
+# first_name = "James"
+# last_name = "Smith"
+# birth_year = 2002
+# birth_month = 6
+# birth_day = 19
+
+[browser]
+chrome_path = "/bin/google-chrome"
+headless = true
+incognito = true
+
+[output]
+file = "./artifacts/register-result.json"
+
+[submit.retools2api]
+enabled = true
+base_url = "https://retool2api.985100.xyz"
+# 按 chatgpt2api 的导入方式调用 POST /api/accounts，需要管理密钥时填写
+# auth_key = "your_auth_key"
+timeout_seconds = 30
+verify_tls = true
