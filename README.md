@@ -74,7 +74,7 @@ docker run --rm \
 
 项目已提供 `docker-compose.yml`，默认会：
 
-- 构建 `openai-register-xvfb:latest`
+- 使用 `ghcr.io/gloryhry/oai-register:latest`
 - 挂载 `./artifacts` 到容器内输出目录
 - 挂载 `./config.docker.toml` 作为默认配置
 
@@ -94,4 +94,67 @@ docker compose up -d --build
 
 ```bash
 docker compose logs -f
+```
+
+## GitHub Actions / GHCR
+
+项目已提供 GitHub Actions 工作流：
+
+- `.github/workflows/docker-publish.yml`
+
+该工作流会在每次 `push` 时自动：
+
+1. 构建当前目录下的 Docker 镜像
+2. 登录 `ghcr.io`
+3. 推送镜像到 GitHub Container Registry
+
+### 镜像地址
+
+默认推送地址格式为：
+
+```text
+ghcr.io/<owner>/<repo>
+```
+
+例如仓库为 `example/openai-register`，则镜像地址为：
+
+```text
+ghcr.io/example/openai-register
+```
+
+### 自动生成的标签
+
+工作流会自动生成以下镜像标签：
+
+- 分支名
+- Git Tag
+- Commit SHA
+- 默认分支上的 `latest`
+
+### 拉取镜像
+
+```bash
+docker pull ghcr.io/<owner>/<repo>:latest
+```
+
+### 运行 GHCR 镜像
+
+```bash
+docker run --rm \
+  -v "$(pwd)/artifacts:/app/artifacts" \
+  ghcr.io/<owner>/<repo>:latest
+```
+
+### 权限说明
+
+工作流使用 GitHub 内置的：
+
+- `GITHUB_TOKEN`
+
+并已声明：
+
+```yaml
+permissions:
+  contents: read
+  packages: write
 ```

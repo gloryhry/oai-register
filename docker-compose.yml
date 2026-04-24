@@ -1,9 +1,6 @@
 services:
   openai-register:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: openai-register-xvfb:latest
+    image: ghcr.io/gloryhry/oai-register:latest
     shm_size: "2gb"
     environment:
       DISPLAY: ":99"
